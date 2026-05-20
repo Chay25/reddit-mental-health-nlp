@@ -1,0 +1,117 @@
+# ============================================================
+# Reddit Mental Health NLP — Configuration
+# ============================================================
+
+project:
+  name: "Reddit Mental Health NLP"
+  version: "1.0.0"
+  seed: 42
+
+# ── Data ────────────────────────────────────────────────────
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  target_column: "category"
+  text_column: "post_text"
+  date_column: "created_utc"
+  test_size: 0.2
+  val_size: 0.1
+
+  # Subreddit categories
+  categories:
+    - anxiety
+    - depression
+    - ptsd
+    - bipolarreddit
+    - schizophrenia
+    - addiction
+    - alcoholism
+    - adhd
+    - autism
+    - bpd
+    - socialanxiety
+    - healthanxiety
+    - lonely
+    - suicide_watch
+    - EDAnonymous
+
+  # COVID time periods
+  covid_periods:
+    pre:  ["2019-01-01", "2020-01-31"]
+    mid:  ["2020-02-01", "2021-06-30"]
+    post: ["2021-07-01", "2022-08-31"]
+
+# ── Preprocessing ────────────────────────────────────────────
+preprocessing:
+  min_word_count: 5
+  max_tokens: 512
+  remove_stopwords: true
+  lemmatize: true
+  remove_urls: true
+  remove_emails: true
+  lowercase: true
+
+# ── Features ─────────────────────────────────────────────────
+features:
+  tfidf:
+    max_features: 20000
+    ngram_range: [1, 2]
+    sublinear_tf: true
+    min_df: 2
+    max_df: 0.95
+
+  embeddings:
+    model: "all-MiniLM-L6-v2"
+    batch_size: 64
+
+  sentiment: true
+  readability: true
+  linguistic: true
+
+# ── Classical ML Models ──────────────────────────────────────
+models:
+  logistic_regression:
+    C: 1.0
+    max_iter: 1000
+    solver: "lbfgs"
+    multi_class: "multinomial"
+
+  svm:
+    C: 1.0
+    kernel: "linear"
+    probability: true
+
+  random_forest:
+    n_estimators: 200
+    max_depth: 20
+    min_samples_split: 5
+
+  xgboost:
+    n_estimators: 200
+    learning_rate: 0.1
+    max_depth: 6
+    use_label_encoder: false
+
+# ── BERT Fine-tuning ─────────────────────────────────────────
+bert:
+  model_name: "mental/mental-bert-base-uncased"
+  fallback_model: "bert-base-uncased"
+  max_length: 256
+  batch_size: 16
+  epochs: 3
+  learning_rate: 2.0e-5
+  warmup_ratio: 0.1
+  weight_decay: 0.01
+  output_dir: "results/bert_model"
+
+# ── Training ─────────────────────────────────────────────────
+training:
+  cross_validation_folds: 5
+  save_best_model: true
+  model_dir: "results/models"
+
+# ── Outputs ──────────────────────────────────────────────────
+outputs:
+  plots_dir: "results/plots"
+  reports_dir: "results/reports"
+  log_level: "INFO"
